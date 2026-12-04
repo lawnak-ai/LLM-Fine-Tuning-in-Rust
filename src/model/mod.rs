@@ -632,8 +632,8 @@ impl Model {
         let ctx = Ctx::inference();
         let input = Tensor::new(ids, &self.device)?.unsqueeze(0)?;
         let mut x = self.embed(&input)?;
-        for li in 0..self.blocks.len() {
-            x = self.block_forward(li, &x, &ctx, Some(&mut cache.layers[li]))?;
+        for (li, layer) in cache.layers.iter_mut().enumerate() {
+            x = self.block_forward(li, &x, &ctx, Some(layer))?;
         }
         let t = x.dim(1)?;
         let last = x.narrow(1, t - 1, 1)?;
